@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>極簡 Netlify 應用程式</title>
+    
+    <!-- External CSS for Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" integrity="sha512-..." crossorigin="anonymous" referrerpolicy="no-referrer" />
+    
+    <!-- External JS Libraries (Add as needed by specific apps) -->
+    <!-- <script src="https://d3js.org/d3.v7.min.js"></script> -->
+    <!-- <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@latest/astronomy.browser.min.js"></script> -->
+    
+    <!-- Firebase SDKs - Compat versions (Add as needed by specific apps) -->
+    <!-- <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script> -->
+    <!-- <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script> -->
+    <!-- <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script> -->
+
+    <style>
+        /* Inlined global.css content (v3 - Gold Shimmer Edition) */
+        /*
+   Global Theme: Royal Gold Universal v3 - Gold Shimmer Edition
+   Path: /public/00css/global.css
+*/
+
+:root {
+    /* Colors - Enhanced Gold Palette from PTTStockA_custom_css */
+    --gold-primary: #ffd700;     /* Standard Gold */
+    --gold-secondary: #ffae00;   /* Slightly more orange gold */
+    --gold-dark: #b8860b;        /* Darker, richer gold */
+    --gold-light: #FFFACD;       /* Light cream gold */
+    --gold-text-hover: #ffffff;  /* White for hover effects on gold elements */
+
+    --primary-color: #333333; /* Dark grey for primary text, good contrast on light bg */
+    --accent-color: var(--gold-primary); /* Main Gold Accent */
+    --accent-dark: var(--gold-dark);     /* Dark Gold Accent */
+    --accent-light: var(--gold-light);   /* Light Gold Accent */
+    --bg-color: #fdf8e8; /* Light warm cream background */
+    --card-bg: rgba(255, 255, 240, 0.95); /* Very light yellow-cream, almost opaque */
+    --text-color: #333333; /* Dark grey for general text, high contrast on light bg */
+    --muted-color: #6a6a6a; /* Medium grey for muted text */
+    --success-color: #27ae60;
+
+    /* Design Tokens (Spacing & Radius) */
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 12px;
+    --space-lg: 20px;
+    --radius-sm: 6px;
+    --radius-md: 12px;
+    --radius-lg: 20px;
+
+    /* Fonts */
+    --base-font-size: 13px;
+    --main-font: 'Segoe UI', 'Noto Sans TC', system-ui, sans-serif;
+}
+
+* { 
+    box-sizing: border-box; 
+    -webkit-tap-highlight-color: transparent; 
+    /* Global subtle text shadow for a rich look */
+    text-shadow: 0.5px 0.5px 1px rgba(0, 0, 0, 0.2); 
+    font-size: var(--base-font-size) !important; /* Enforce small font size */
+}      
+
+h1, h1 * { font-size: 1.25rem !important; } /* Allow H1 to be larger */
+
+body {
+    font-family: var(--main-font);
+    font-size: var(--base-font-size);
+    background-color: var(--bg-color); 
+    /* Shimmering gold texture background */
+    background-image: url('https://www.transparenttextures.com/patterns/gold-tips.png');
+    background-attachment: fixed;
+    color: var(--text-color);
+    margin: 0; padding: 0;
+    overflow-x: hidden;
+    line-height: 1.6; 
+    text-align: left;
+    opacity: 0.7; /* Increased opacity for background texture */
+}
+
+/* App Shell Components */
+.tabs-container {
+    display: flex; 
+    background: linear-gradient(to right, var(--gold-dark), var(--gold-primary)); /* Golden gradient for tab background */
+    position: sticky; top: 0; z-index: 1000;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.5), inset 0 -3px 8px rgba(255,215,0,0.3); /* Enhanced shadow with gold inner sheen */
+}
+
+.tab-btn {
+    flex: 1; padding: var(--space-md); border: none; background: transparent;
+    color: #333333; /* Dark grey for better contrast on gold gradient */ font-size: 11px; font-weight: bold;        
+    cursor: pointer; transition: all 0.3s ease; text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;    
+    position: relative;
+    overflow: hidden; /* For shimmering effect */
+}
+
+.tab-btn:hover {
+    color: var(--gold-dark); /* Dark gold on hover for better contrast */
+    background: rgba(var(--gold-primary), 0.1);
+}
+
+.tab-btn.active {
+    color: #000000; /* Pure black for maximum contrast on active gold */
+    background: rgba(var(--gold-primary), 0.5); /* More prominent golden background for active */
+    border-bottom: 3px solid var(--gold-primary); /* Gold active indicator */
+    box-shadow: inset 0 0 10px var(--gold-primary), 0 0 5px var(--gold-secondary);
+}
+
+/* Shimmer effect for active tab */
+.tab-btn.active::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 0;
+    height: 200%;
+    background: rgba(255, 255, 255, 0.2);
+    transform: rotate(45deg);
+    transition: all 0.5s ease;
+    z-index: 1;
+    opacity: 0;
+}
+
+.tab-btn.active:hover::before {
+    width: 200%;
+    opacity: 1;
+    left: 0;
+}
+
+
+.content-section { display: none; padding: var(--space-md); animation: fadeIn 0.4s ease; }
+.content-section.active { display: block; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Shared Layouts - Enhanced with PTTStockA_custom_css gold-border */
+.card {
+    background: var(--card-bg); /* Dark transparent background */
+    border: 2px solid var(--gold-secondary); /* Gold border */
+    border-radius: var(--radius-md);
+    padding: var(--space-md);
+    box-shadow: 0 0 15px var(--gold-dark); /* Stronger gold shadow */
+    margin-bottom: var(--space-md);
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s; /* Added transitions */
+}
+
+.card:hover {
+    transform: translateY(-3px); /* Lift on hover */
+    border-color: var(--gold-primary); /* Highlight border on hover */
+    box-shadow: 0 0 20px var(--gold-primary); /* More intense shadow on hover */
+}
+
+.card h2 {
+    margin-top: 0; font-size: 15px; color: var(--gold-primary); /* Gold heading */
+    border-bottom: 1px solid var(--gold-dark);
+    padding-bottom: var(--space-xs); margin-bottom: var(--space-md);
+}
+
+/* UI Elements - btn-gold from PTTStockA_custom_css */
+.btn-gold {
+    background: linear-gradient(to bottom, var(--gold-primary), var(--gold-dark));
+    color: black; /* Black text for contrast on gold */
+    font-weight: bold;
+    padding: var(--space-sm) var(--space-md);
+    border-radius: 999px; /* Pill shape */
+    cursor: pointer;
+    border: 1px solid var(--gold-light); /* Lighter gold border */
+    text-shadow: 0 1px 1px rgba(255,255,255,0.5); /* White text shadow for pop */
+    font-size: var(--base-font-size);
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    transition: all 0.2s ease;
+}
+.btn-gold:hover:not(:disabled) {
+    filter: brightness(1.2); /* Brighter on hover */
+    box-shadow: 0 0 15px var(--gold-primary); /* Gold glow on hover */
+    transform: translateY(-1px);
+}
+.btn-gold:active { transform: scale(0.98); opacity: 0.95; } /* Slight press effect */
+
+
+textarea, input {
+    width: 100%; padding: var(--space-sm); border: 1px solid var(--gold-secondary); /* Gold border for inputs */
+    border-radius: var(--radius-sm); font-size: 14px; background: rgba(255, 255, 255, 0.05); /* Slightly transparent dark input */
+    color: var(--text-color); /* Light text */
+}
+
+/* Standard Helpers */
+.toast {
+    position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);   
+    background: linear-gradient(to right, var(--gold-dark), var(--gold-secondary)); /* Gold gradient toast */
+    color: black; padding: 10px 20px;    
+    border-radius: 25px; z-index: 3000; font-size: 12px; display: none;      
+    box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    font-weight: bold;
+}
+
+.spinner-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.7); /* Darker overlay for spinner */
+    display: none;
+    flex-direction: column; align-items: center; justify-content: center; z-index: 4000;
+}
+
+.loader {
+    border: 4px solid var(--gold-light); /* Lighter gold for loader base */
+    border-top: 4px solid var(--gold-primary); /* Primary gold for spinning part */
+    border-radius: 50%; width: 40px; height: 40px; animation: spin 0.8s linear infinite; /* Slightly faster spin */
+    box-shadow: 0 0 10px var(--gold-primary), inset 0 0 5px var(--gold-secondary); /* Gold glow for loader */
+}
+@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+/* Additional styles from PTTStockA_custom_css context */
+.coin-bg { /* Re-introduce if needed, but body already has a pattern */
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: -1;
+    opacity: 0.35;
+    background-image: url('https://www.transparenttextures.com/patterns/gold-tips.png');
+}
+
+.xpath-info {
+    background: rgba(var(--gold-dark), 0.3);
+    border-left: 4px solid var(--gold-primary);
+    padding: 6px;
+    margin-bottom: var(--space-md);
+    font-family: monospace;
+    font-size: var(--base-font-size);
+    color: var(--text-color);
+}
+
+.rank-badge {
+    width: 22px;
+    height: 22px;
+    background: linear-gradient(135deg, var(--gold-primary), var(--gold-dark));
+    color: black;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: var(--base-font-size);
+    margin-right: var(--space-sm);
+    border: 1px solid var(--gold-light);
+    box-shadow: 0 0 5px rgba(0,0,0,0.3);
+}
+    </style>
+</head>
+<body>
+    <div id="app-container">
+        <h1>極簡 Netlify 應用程式</h1>
+
+        <div class="tabs-container">
+            <button class="tab-btn active" data-tab-id="mainTab">
+                <i class="fas fa-home"></i> 首頁
+            </button>
+            <button class="tab-btn" data-tab-id="functionTab">
+                <i class="fas fa-microchip"></i> 函數測試
+            </button>
+            <button class="tab-btn" data-tab-id="serverLogTab">
+                <i class="fas fa-server"></i> 訊息日誌
+            </button>
+        </div>
+
+        <!-- Main Tab -->
+        <div id="mainTab" class="content-section active">
+            <div class="card">
+                <h2><i class="fas fa-star"></i> 歡迎</h2>
+                <p>這是一個極簡的 Netlify 應用程式範例。</p>
+                <p>點擊「函數測試」分頁，然後點擊按鈕來呼叫 Netlify Functions。</p>
+            </div>
+        </div>
+
+        <!-- Function Test Tab -->
+        <div id="functionTab" class="content-section">
+            <div class="card">
+                <h2><i class="fas fa-microchip"></i> Netlify Functions 測試</h2>
+                <button class="btn-gold" id="callFunctionBtn">
+                    <i class="fas fa-play-circle"></i> 呼叫 Netlify 函數
+                </button>
+                <p style="margin-top: var(--space-md);">函數回應：<span id="functionResponse" style="font-weight: bold; color: var(--accent-color);"></span></p>
+            </div>
+        </div>
+
+        <!-- Server Log Tab -->
+        <div id="serverLogTab" class="content-section">
+            <div class="card">
+                <h2><i class="fas fa-server"></i> 訊息日誌</h2>
+                <div id="serverLogList">
+                    <p>等待訊息...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="msg-bar">系統待命：Netlify 應用程式已載入。</div>
+
+    <div id="toast" class="toast"></div>
+    <div id="spinner" class="spinner-overlay"><div class="loader"></div><p id="spinner-text" style="margin-top:10px; font-weight:bold; color:var(--accent-dark);">Processing...</p></div>
+
+    <script>
+        // AppID: MinimalNetlifyApp
+        // Version: 1.0.0
+        // LastModified: 2026-06-03
+        // Dependencies: ["font-awesome"]
+
+        // --- Fixed Data (Placeholders for specific app configuration) ---
+        var __firebase_config = '{}'; // Placeholder: Will be replaced by app-specific config
+        var __app_id = 'minimal-netlify-app'; // Specific ID for this app
+        var __initial_auth_token; // Optional: If you have an initial auth token
+
+        var user = null; // Global user object for Firebase Auth state
+        var logs = []; // Placeholder for app-specific logs, load with APP_CORE.getLocal
+
+        // Global Firebase instances (compat versions), initialized by APP_CORE
+        var db = null;
+        var auth = null;
+
+        // --- Core JS Library - Inlined (V2.1.2) ---
+        /**
+ * Core JS Library - Project Universal Logic
+ * Path: /public/01js/core.js
+ * V2.1.2 - Enhanced Global Availability & Local Compatibility
+ */
+
+var APP_CORE = {
+    version: "2.1.2",
+    // 1. Firebase Configuration (Centralized)
+    firebaseConfig: {
+        apiKey: "AIzaSyDRgBVUSuLlxsZiRCPUqfTUoHrNfZY70vs",
+        authDomain: "inventory-y.firebaseapp.com",
+        databaseURL: "https://inventory-y-default-rtdb.firebaseio.com",      
+        projectId: "inventory-y"
+    },
+    db: null,
+    _initialized: false,
+
+    // Helper to ensure toast element exists
+    _ensureToastElementExists: function() {
+        var t = document.getElementById('toast');
+        if (!t) {
+            t = document.createElement('div');
+            t.id = 'toast';
+            t.className = 'toast'; // Assuming 'toast' class is defined in CSS
+            document.body.appendChild(t);
+        }
+    },
+
+    // Helper to ensure spinner element exists
+    _ensureSpinnerElementExists: function() {
+        var s = document.getElementById('spinner');
+        if (!s) {
+            s = document.createElement('div');
+            s.id = 'spinner';
+            s.className = 'spinner-overlay'; // Assuming 'spinner-overlay' class is defined in CSS
+            s.innerHTML = '<div class="loader"></div><p id="spinner-text" style="margin-top:10px; font-weight:bold; color:var(--accent-dark);">Processing...</p>';
+            document.body.appendChild(s);
+        }
+    },
+
+    /**
+     * @function init
+     * @description Initializes the core application functionalities, including Firebase and UI components.
+     *              Ensures Firebase is only initialized once and creates essential UI elements.
+     * @returns {void}
+     */
+    init: function() {
+        if (this._initialized) return;
+        console.log("Core: Initializing v" + this.version);
+        
+        // Ensure Toast and Spinner elements are created once
+        this._ensureToastElementExists();
+        this._ensureSpinnerElementExists();
+
+        if (typeof firebase !== 'undefined') {
+            // Prevent duplicate Firebase initialization
+            if (!firebase.apps.length) { 
+                try {
+                    firebase.initializeApp(this.firebaseConfig);
+                    this.db = firebase.database();
+                    console.log("Core: Firebase Initialized");
+                } catch (e) {
+                    // Use handleError for consistent error reporting
+                    this.handleError(e, 'Firebase:Init');
+                }
+            } else {
+                // If already initialized, just get the database instance
+                this.db = firebase.database();
+                console.log("Core: Firebase already initialized, re-using existing instance.");
+            }
+        }
+        
+        this.setupTabs();
+        this._initialized = true;
+        
+        // Notify any listeners that core is ready
+        window.dispatchEvent(new CustomEvent('coreReady', { detail: { core: this } }));
+    },
+
+    // 3. UI Components (No Alerts)
+    /**
+     * @function showToast
+     * @description Displays a transient toast message to the user.
+     * @param {string} msg - The message content to display.
+     * @param {number} [duration=3000] - The duration in milliseconds for which the message is displayed.
+     * @returns {void}
+     */
+    showToast: function(msg, duration) {
+        duration = duration || 3000;
+        var t = document.getElementById('toast'); // Guaranteed to exist after init
+        if (t) {
+            t.textContent = msg;
+            t.style.display = 'block';
+            clearTimeout(t.timeoutId); // Clear any previous timeout
+            t.timeoutId = setTimeout(function() { t.style.display = 'none'; }, duration); // ES5 compatible function
+        }
+    },
+
+    /**
+     * @function toggleSpinner
+     * @description Shows or hides the global loading spinner. Can update the spinner text.
+     * @param {boolean|string} show - If true, shows the spinner. If false, hides it.
+     *                                If a string, shows the spinner and sets this string as the prompt text.
+     * @returns {void}
+     */
+    toggleSpinner: function(show) {
+        var s = document.getElementById('spinner'); // Guaranteed to exist after init
+        if (s) {
+            if (typeof show === 'string') {
+                var spinnerText = document.getElementById('spinner-text');
+                if (spinnerText) spinnerText.textContent = show;
+            }
+            s.style.display = show ? 'flex' : 'none';
+        }
+    },
+
+    // 4. Tab System
+    /**
+     * @function switchTab
+     * @description Switches between different tabs, showing the selected content section and highlighting the corresponding button.
+     * @param {string} tabId - The ID of the tab to switch to (corresponds to content section ID).
+     * @returns {void}
+     */
+    switchTab: function(tabId) {
+        var sections = document.querySelectorAll('.content-section');
+        var i;
+        for (i = 0; i < sections.length; i++) {
+            if (sections[i].id === tabId) {
+                sections[i].classList.add('active');
+            } else {
+                sections[i].classList.remove('active');
+            }
+        }
+
+        var buttons = document.querySelectorAll('.tab-btn');
+        var j;
+        for (j = 0; j < buttons.length; j++) {
+            // Check data-tab-id attribute for the tab identifier
+            if (buttons[j].getAttribute('data-tab-id') === tabId) {
+                buttons[j].classList.add('active');
+            } else {
+                buttons[j].classList.remove('active');
+            }
+        }
+        // Dispatch custom event for page-specific tab logic
+        var event;
+        if (typeof CustomEvent === 'function') { // Modern browsers
+            event = new CustomEvent('tabChanged', { detail: { tabId: tabId } });
+        } else { // IE 9-11 compatibility
+            event = document.createEvent('CustomEvent');
+            event.initCustomEvent('tabChanged', true, true, { tabId: tabId });
+        }
+        window.dispatchEvent(event);
+    },
+
+    /**
+     * @function setupTabs
+     * @description Sets up event listeners for tab buttons to handle tab switching.
+     *              Requires tab buttons to have a 'data-tab-id' attribute matching the content section ID.
+     * @returns {void}
+     */
+    setupTabs: function() {
+        var self = this; // Capture 'this' for use in event listener context
+        var tabButtons = document.querySelectorAll('.tab-btn'); // Select all tab buttons
+
+        for (var i = 0; i < tabButtons.length; i++) {
+            (function(button) { // Use IIFE to capture 'button' for each iteration
+                // Remove existing onclick to avoid duplicate event handling if re-init
+                button.removeAttribute('onclick'); 
+                
+                button.addEventListener('click', function() {
+                    var tabId = button.getAttribute('data-tab-id'); // Get tabId from data-tab-id attribute
+                    if (tabId) {
+                        self.switchTab(tabId); // Call APP_CORE's switchTab method
+                    }
+                });
+            })(tabButtons[i]);
+        }
+    },
+
+    // 5. Data Helpers
+    /**
+     * @function getLocal
+     * @description Retrieves data from local storage, parsing it as JSON.
+     * @param {string} key - The key of the item to retrieve.
+     * @param {*} [defaultValue] - The value to return if the key is not found or parsing fails.
+     * @returns {*} The parsed data or the defaultValue if not found or parsing fails.
+     */
+    getLocal: function(key, defaultValue) {
+        try {
+            var value = localStorage.getItem(key);
+            if (value === null) {
+                return defaultValue;
+            }
+            var parsed = JSON.parse(value);
+            return parsed;
+        } catch (e) {
+            console.error("Core: Error reading localStorage key '" + key + "':", e);
+            this.handleError(e, "LocalStorage:Get:'" + key + "'"); // Use handleError
+            return defaultValue;
+        }
+    },
+    /**
+     * @function saveLocal
+     * @description Saves data to local storage after stringifying it as JSON.
+     * @param {string} key - The key of the item to save.
+     * @param {*} data - The data to save.
+     * @returns {void}
+     */
+    saveLocal: function(key, data) { // Converted to ES5 function syntax
+        try {
+            localStorage.setItem(key, JSON.stringify(data));
+        } catch (e) {
+            console.error("Core: Error writing localStorage key '" + key + "':", e);
+            this.handleError(e, "LocalStorage:Save:'" + key + "'"); // Use handleError
+        }
+    },
+
+    /**
+     * @function syncToFirebase
+     * @description Synchronizes data to a specified Firebase Realtime Database path.
+     * @param {string} path - The Firebase database path.
+     * @param {*} data - The data to set at the specified path.
+     * @returns {Promise<boolean>} A Promise that resolves to true if successful, false otherwise.
+     */
+    syncToFirebase: function(path, data) { // Converted to ES5 function syntax
+        var self = this; // Capture 'this' for use in Promise chain
+        return new Promise(function(resolve, reject) {
+            if (!self.db || !navigator.onLine) {
+                self.handleError('Firebase: Not connected or offline', 'Firebase:Sync');
+                return resolve(false);
+            }
+            self.db.ref(path).set(data)
+                .then(function() {
+                    return resolve(true);
+                })
+                .catch(function(e) {
+                    self.handleError(e, 'Firebase:Sync');
+                    return resolve(false);
+                });
+        });
+    },
+
+    // 6. Source Download
+    /**
+     * @function downloadSelf
+     * @description Triggers a download of the current page's source code.
+     * @param {string} [filename='source.html'] - The name of the file to be downloaded.
+     * @returns {void}
+     */
+    downloadSelf: function(filename) { // Converted to ES5 function syntax
+        var content = "<!DOCTYPE html>
+" + document.documentElement.outerHTML;
+        var blob = new Blob([content], { type: 'text/html;charset=utf-8' }); // Specify charset
+        var url = URL.createObjectURL(blob); // Capture the URL
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename || 'source.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url); // Revoke the object URL to free up memory
+        this.showToast('檔案已成功下載！', 3000); // Consistent toast notification
+    },
+
+    // 7. Error Handling (Unified)
+    /**
+     * @function handleError
+     * @description Provides a unified error handling mechanism, logging errors to console,
+     *              displaying them in a log panel (if available), and showing a toast notification.
+     * @param {Error|string} err - The error object or message.
+     * @param {string} context - A string indicating where the error occurred (e.g., "Firebase:Init", "LocalStorage:Save").
+     * @returns {void}
+     */
+    handleError: function(err, context) {
+        console.error("Error in " + context + ":", err);
+        var logPanel = document.getElementById('logList'); // Assuming logList for logs
+        if (logPanel) {
+            logPanel.innerHTML += '<p style="color:red;">Error in ' + context + ': ' + (err.message || err) + '</p>';
+        }
+        this.showToast('發生錯誤: ' + (err.message || err), 5000);
+    }
+};
+
+// 關鍵修正：立即掛載到 window，確保異步載入時全域物件立即存在
+window.APP_CORE = APP_CORE;
+
+// Auto-init based on document state
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() { APP_CORE.init(); }); // ES5 compatible
+} else {
+    // Already loaded (e.g., when injected via path_helper after initial load)
+    APP_CORE.init();
+}
